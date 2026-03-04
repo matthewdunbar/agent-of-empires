@@ -626,6 +626,18 @@ pub(crate) fn build_container_config(
 
     environment.extend(collect_env_values(&sandbox_config, sandbox_info));
 
+    // Execute environment_command if configured (runs each time for fresh values)
+    let env_command = sandbox_info
+        .environment_command
+        .as_ref()
+        .or(sandbox_config.environment_command.as_ref());
+
+    if let Some(cmd) = env_command {
+        for (key, value) in super::environment::execute_environment_command(cmd) {
+            environment.push((key, value));
+        }
+    }
+
     // Add extra_volumes from config (host:container format)
     // Also collect container paths to filter conflicting volume_ignores later
     tracing::debug!(

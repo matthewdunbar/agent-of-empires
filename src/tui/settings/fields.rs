@@ -59,6 +59,7 @@ pub enum FieldKey {
     DefaultImage,
     Environment,
     EnvironmentValues,
+    EnvironmentCommand,
     SandboxAutoCleanup,
     CpuLimit,
     MemoryLimit,
@@ -392,6 +393,12 @@ fn build_sandbox_fields(
         entries.sort();
         entries
     };
+    let (environment_command, o_env_cmd) = resolve_optional(
+        scope,
+        global.sandbox.environment_command.clone(),
+        sb.and_then(|s| s.environment_command.clone()),
+        sb.map(|s| s.environment_command.is_some()).unwrap_or(false),
+    );
     let (auto_cleanup, o5) = resolve_value(
         scope,
         global.sandbox.auto_cleanup,
@@ -488,6 +495,14 @@ fn build_sandbox_fields(
             value: FieldValue::List(env_values_list),
             category: SettingsCategory::Sandbox,
             has_override: o_env_vals,
+        },
+        SettingField {
+            key: FieldKey::EnvironmentCommand,
+            label: "Environment Command",
+            description: "Bash command outputting ENV1=VAL1,ENV2=VAL2. Runs on each session resume.",
+            value: FieldValue::OptionalText(environment_command),
+            category: SettingsCategory::Sandbox,
+            has_override: o_env_cmd,
         },
         SettingField {
             key: FieldKey::SandboxAutoCleanup,
@@ -876,6 +891,9 @@ fn apply_field_to_global(field: &SettingField, config: &mut Config) {
         (FieldKey::EnvironmentValues, FieldValue::List(v)) => {
             config.sandbox.environment_values = parse_env_values_list(v);
         }
+        (FieldKey::EnvironmentCommand, FieldValue::OptionalText(v)) => {
+            config.sandbox.environment_command = v.clone();
+        }
         (FieldKey::ExtraVolumes, FieldValue::List(v)) => config.sandbox.extra_volumes = v.clone(),
         (FieldKey::PortMappings, FieldValue::List(v)) => config.sandbox.port_mappings = v.clone(),
         (FieldKey::VolumeIgnores, FieldValue::List(v)) => config.sandbox.volume_ignores = v.clone(),
@@ -1061,6 +1079,14 @@ fn apply_field_to_profile(field: &SettingField, global: &Config, config: &mut Pr
                 &global.sandbox.environment_values,
                 &mut config.sandbox,
                 |s, val| s.environment_values = val,
+            );
+        }
+        (FieldKey::EnvironmentCommand, FieldValue::OptionalText(v)) => {
+            set_or_clear_override(
+                v.clone(),
+                &global.sandbox.environment_command,
+                &mut config.sandbox,
+                |s, val| s.environment_command = val.flatten(),
             );
         }
         (FieldKey::ExtraVolumes, FieldValue::List(v)) => {

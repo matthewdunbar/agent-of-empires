@@ -213,6 +213,7 @@ pub async fn run(profile: &str, args: AddArgs) -> Result<()> {
                 created_at: None,
                 extra_env_keys: None,
                 extra_env_values: None,
+                environment_command: None,
                 custom_instruction: Config::load()
                     .ok()
                     .and_then(|c| c.sandbox.custom_instruction),

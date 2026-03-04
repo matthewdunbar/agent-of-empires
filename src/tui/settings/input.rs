@@ -496,6 +496,11 @@ impl SettingsView {
                     s.environment_values = None;
                 }
             }
+            FieldKey::EnvironmentCommand => {
+                if let Some(ref mut s) = config.sandbox {
+                    s.environment_command = None;
+                }
+            }
             FieldKey::SandboxAutoCleanup => {
                 if let Some(ref mut s) = config.sandbox {
                     s.auto_cleanup = None;

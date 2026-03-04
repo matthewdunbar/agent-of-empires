@@ -263,6 +263,12 @@ pub struct SandboxConfig {
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub environment_values: HashMap<String, String>,
 
+    /// Bash command to execute to generate environment variables.
+    /// The command should output in format: ENV1=VALUE1,ENV2=VALUE2
+    /// Variables are set on the sandbox container each time the session is resumed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub environment_command: Option<String>,
+
     #[serde(default = "default_true")]
     pub auto_cleanup: bool,
 
@@ -313,6 +319,7 @@ impl Default for SandboxConfig {
             extra_volumes: Vec::new(),
             environment: default_sandbox_environment(),
             environment_values: HashMap::new(),
+            environment_command: None,
             auto_cleanup: true,
             cpu_limit: None,
             memory_limit: None,

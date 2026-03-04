@@ -63,6 +63,9 @@ pub struct SandboxInfo {
     /// Additional KEY=VALUE environment variables (session-specific overrides)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extra_env_values: Option<std::collections::HashMap<String, String>>,
+    /// Bash command to generate environment variables (session-specific override)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub environment_command: Option<String>,
     /// Custom instruction text to inject into agent launch command
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_instruction: Option<String>,
